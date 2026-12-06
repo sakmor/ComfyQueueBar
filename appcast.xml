@@ -1,20 +1,23 @@
-<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+<?xml version="1.0" standalone="yes"?>
+<!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
---><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+-->
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>ComfyQueueBar</title>
         <item>
-            <title>1.8.0</title>
-            <pubDate>Mon, 07 Dec 2026 00:33:47 +0800</pubDate>
+            <title>1.8.1</title>
+            <pubDate>Mon, 07 Dec 2026 01:02:48 +0800</pubDate>
             <link>https://github.com/sakmor/ComfyQueueBar</link>
-            <sparkle:version>1.8.0</sparkle:version>
-            <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+            <sparkle:version>1.8.1</sparkle:version>
+            <sparkle:shortVersionString>1.8.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/sakmor/ComfyQueueBar/releases/download/v1.8.0/ComfyQueueBar-macOS-arm64.zip" length="5474586" type="application/octet-stream" sparkle:edSignature="t4mDec7e0eLMPFwYJCqIQHAQ/pGhgRXclfIto6jPieqFRFV6+9pHSCgcEgo14NOJSBU7G0dQQNXFITW4M8UmAg=="></enclosure>
+            <enclosure url="https://github.com/sakmor/ComfyQueueBar/releases/download/v1.8.1/ComfyQueueBar-macOS-arm64.zip" length="5559930" type="application/octet-stream" sparkle:edSignature="Bpk1XhNE8AmTi9Xio9SxScdGK3VIUFAnt1Hgw67H0PN2/sbH1fS9b44sZ3SzQ2zS+G9vH4nzYbaOYf2zj4ZYCg=="/>
         </item>
     </channel>
-</rss><!-- sparkle-signatures:
-edSignature: 6aKtrVyRSlHmTW/D0vj32xTdYWA/zDdKJ2UaQb4mKFBiJN13vOYERaAm4xjEhXz1DndE/byDVf8jfGFdLVmRAA==
-length: 1208
+</rss>
+<!-- sparkle-signatures:
+edSignature: GNx0rhw7Tb9V/reqz645dkadadkcs4txMK8CRgbVaNfl/fVBe2yTyJe0kxG4OsfOoUgI3k3pX6A6vDOc2wbrBQ==
+length: 1200
 -->
