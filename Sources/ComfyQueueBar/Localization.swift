@@ -33,6 +33,20 @@ enum L10n {
     }
 
     static let translations: [String: [String]] = [
+        "%@ done · %@ failed": ["%@ 完成 · %@ 失敗", "%@ 完成 · %@ 失败", "%@ 件完了 · %@ 件失敗"],
+        "Checking…": ["檢查中…", "检查中…", "確認中…"],
+        "No Valtz job is running": ["沒有正在執行的 Valtz 工作", "没有正在运行的 Valtz 任务", "実行中の Valtz ジョブはありません"],
+        "Completed": ["已完成", "已完成", "完了"],
+        "No progress for 15 minutes": ["15 分鐘沒有進度", "15 分钟没有进度", "15 分間進捗なし"],
+        "Monitor Valtz progress": ["監控 Valtz 進度", "监控 Valtz 进度", "Valtz の進捗を監視"],
+        "Read-only. The Valtz Server lists only jobs submitted over HTTP; valtzctl jobs are read from their event logs over SSH.": ["唯讀。Valtz Server 只列出透過 HTTP 送出的工作；valtzctl 工作則透過 SSH 讀取其事件紀錄。", "只读。Valtz Server 只列出通过 HTTP 提交的任务；valtzctl 任务通过 SSH 读取其事件日志。", "読み取り専用。Valtz Server は HTTP で送信したジョブのみ表示します。valtzctl のジョブは SSH でイベントログから読み取ります。"],
+        "Valtz Server address, e.g. http://192.168.1.109:47600": ["Valtz Server 位址，例如 http://192.168.1.109:47600", "Valtz Server 地址，例如 http://192.168.1.109:47600", "Valtz Server のアドレス（例: http://192.168.1.109:47600）"],
+        "Token saved in Keychain": ["權杖已存於鑰匙圈", "令牌已存于钥匙串", "トークンはキーチェーンに保存済み"],
+        "Valtz Server token": ["Valtz Server 權杖", "Valtz Server 令牌", "Valtz Server トークン"],
+        "Save token": ["儲存權杖", "保存令牌", "トークンを保存"],
+        "SSH host for valtzctl logs, e.g. gb@192.168.1.109": ["valtzctl 紀錄的 SSH 主機，例如 gb@192.168.1.109", "valtzctl 日志的 SSH 主机，例如 gb@192.168.1.109", "valtzctl ログの SSH ホスト（例: gb@192.168.1.109）"],
+        "Folder with *.events.jsonl on that host": ["該主機上存放 *.events.jsonl 的資料夾", "该主机上存放 *.events.jsonl 的文件夹", "そのホスト上の *.events.jsonl フォルダ"],
+        "Uses this Mac's existing SSH key. Polls every 4 seconds.": ["使用這台 Mac 現有的 SSH 金鑰。每 4 秒更新。", "使用此 Mac 现有 SSH 密钥。每 4 秒更新。", "この Mac の SSH 鍵を使用し、4 秒ごとに更新します。"],
         "GPUtw 8090 via SSH": ["GPUtw 8090 SSH 連線", "GPUtw 8090 SSH 连接", "GPUtw 8090 SSH 接続"],
         "Enter the full instance ID. Uses this Mac's existing SSH key and known host; reconnects while the app is open.": ["輸入完整執行個體 ID。使用這台 Mac 現有的 SSH 金鑰和已知主機；App 開啟時會自動重連。", "输入完整实例 ID。使用此 Mac 现有 SSH 密钥和已知主机；App 开启时会自动重连。", "完全なインスタンス ID を入力します。この Mac の SSH 鍵と既知のホストを使用し、アプリ起動中は再接続します。"],
         "GPUtw instance ID": ["GPUtw 執行個體 ID", "GPUtw 实例 ID", "GPUtw インスタンス ID"],

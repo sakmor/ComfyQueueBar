@@ -39,9 +39,9 @@ enum WorkspaceSection: String, CaseIterable {
 }
 
 enum SettingsSection: String, CaseIterable {
-    case servers, notifications, agents, app
+    case servers, valtz, notifications, agents, app
     var label: String {
-        switch self { case .servers: return L10n.text("Connections"); case .notifications: return L10n.text("Notifications"); case .agents: return L10n.text("Agents"); case .app: return L10n.text("App") }
+        switch self { case .servers: return L10n.text("Connections"); case .valtz: return "Valtz"; case .notifications: return L10n.text("Notifications"); case .agents: return L10n.text("Agents"); case .app: return L10n.text("App") }
     }
 }
 
@@ -74,6 +74,7 @@ struct QueuePopover: View {
     #if !DOCUMENTATION_SCREENSHOT
     @ObservedObject private var updater = AppUpdater.shared
     #endif
+    @ObservedObject private var valtz = ValtzMonitor.shared
 
     var body: some View {
         Group {
@@ -136,6 +137,7 @@ struct QueuePopover: View {
                 summaryMetric(waitingServerCount, "Waiting servers", color: .orange)
                 summaryMetric(queue.serversWithoutFreshStatusCount, "Unknown hosts", color: .red)
             }.padding(.horizontal, 18).padding(.bottom, 18)
+            ValtzSection(monitor: valtz)
             Divider()
             serverBrowser
             footer
@@ -178,6 +180,7 @@ struct QueuePopover: View {
             Divider()
             HSplitView {
                 VStack(spacing: 0) {
+                    ValtzSection(monitor: valtz).padding(.top, 12)
                     serverBrowser
                     Button { panel.settingsSection = .servers; panel.section = .settings } label: {
                         Label(L10n.text("Manage servers"), systemImage: "plus.circle")
@@ -788,6 +791,8 @@ struct QueuePopover: View {
                 Text(L10n.text("Know when a server is ready for your next batch."))
                     .font(.system(size: 14, weight: .medium))
                 notificationSettings
+            case .valtz:
+                ValtzSettings(monitor: valtz)
             case .agents:
                 agentSettings
             case .app:

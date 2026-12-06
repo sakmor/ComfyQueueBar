@@ -139,6 +139,7 @@ SID = {'type': 'string', 'description': 'UUID returned by subscribe_jobs; retain
 EVENT_IDS = {'type': 'array', 'items': {'type': 'string'}, 'minItems': 1, 'maxItems': 200}
 TOOLS = [
     ('get_status', 'Read app availability and delegation guidance once; do not poll this tool.', schema()),
+    ('valtz_status', 'Read the Valtz video jobs ComfyQueueBar last observed (read-only; Valtz Server /v1/videos plus valtzctl event logs over SSH). Each job has status queued/running/completed/failed/stalled, stage, percent and step. stale=true means the app has not refreshed for 20 seconds. Read once per user request; do not poll.', schema()),
     ('probe_codex_event_delivery', 'Run one read-only Codex desktop tool transport probe. Does not send messages, start turns, or claim that idle-thread wakeup works.', schema()),
     ('refresh_job', 'Immediately recheck one tracked prompt in the app against queue and per-ID history. Returns diagnostic status, source, verification time and unknown reason.', schema({'prompt_id': {'type': 'string', 'minLength': 1, 'maxLength': 200}}, ['prompt_id'])),
     ('subscribe_jobs', 'Delegate monitoring of exact ComfyUI jobs to the app. Returns delivery limitations explicitly. Does not submit jobs or wake an idle standard MCP host.', schema({
@@ -210,6 +211,19 @@ class Bridge:
                     'can_notify_user': permission and bool(completion_enabled or snapshot.get('notify_problems') or snapshot.get('notify_availability')),
                     'wakes_ai': False},
                 'guidance': INSTRUCTIONS}
+
+    def valtz_status(self):
+        try:
+            data = read_json(self.root / 'valtz.json')
+        except (OSError, ValueError):
+            return {'enabled': False, 'available': False, 'jobs': [],
+                    'reason': 'Valtz monitoring is off or the app has not written a snapshot yet (Settings > Valtz).'}
+        checked = data.get('checked_at') or 0
+        stale = time.time() - checked > 20
+        jobs = data.get('jobs') or []
+        return {**data, 'available': bool(data.get('enabled')) and not stale, 'stale': stale,
+                'running': [job for job in jobs if job.get('status') == 'running'],
+                'note': 'Completed means Valtz reported job.finished or progress 100; outputs still need review.'}
 
     def delivery(self):
         return {'mode': 'claude_channel' if self.channel else 'standard_mcp',
@@ -533,6 +547,8 @@ class Bridge:
             raise ValueError('Invalid tool arguments')
         if name == 'get_status':
             return self.status()
+        if name == 'valtz_status':
+            return self.valtz_status()
         if name == 'probe_codex_event_delivery':
             from codex_event_probe import probe
             return probe()

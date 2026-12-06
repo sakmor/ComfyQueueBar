@@ -70,6 +70,7 @@ final class StatusBarController: NSObject, NSApplicationDelegate, NSPopoverDeleg
     private let popover = NSPopover()
     private var fallback: NSWindow?
     private var subscription: AnyCancellable?
+    private var valtzSubscription: AnyCancellable?
     private var observers: [NSObjectProtocol] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -86,6 +87,9 @@ final class StatusBarController: NSObject, NSApplicationDelegate, NSPopoverDeleg
             }).frame(width: 420, height: 540))
         restoreItem()
         subscription = queue.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.updateLabel() }
+        }
+        valtzSubscription = ValtzMonitor.shared.$snapshot.sink { [weak self] _ in
             DispatchQueue.main.async { self?.updateLabel() }
         }
         observers.append(NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -138,10 +142,12 @@ final class StatusBarController: NSObject, NSApplicationDelegate, NSPopoverDeleg
 
     private func updateLabel() {
         let multiple = queue.monitoredServers.count > 1
-        item?.length = multiple ? 154 : 82
+        let valtz = ValtzMonitor.shared.snapshot
+        let valtzBadge = valtz.badge
+        item?.length = (multiple ? 154 : 82) + (valtzBadge == nil ? 0 : 46)
         if let button = item?.button {
             StatusBarLabelStyle.apply(
-                " " + (multiple ? queue.fleetBadge : queue.queueBadge),
+                " " + (multiple ? queue.fleetBadge : queue.queueBadge) + (valtzBadge.map { " " + $0 } ?? ""),
                 to: button
             )
         }
@@ -156,6 +162,10 @@ final class StatusBarController: NSObject, NSApplicationDelegate, NSPopoverDeleg
             item?.button?.toolTip = ([summary] + details).joined(separator: "\n")
         } else {
             item?.button?.toolTip = queue.serverName + " · " + ConnectionAddress.portLabel(queue.endpoint) + " · " + status
+        }
+        if let job = valtz.running.first ?? valtz.queued.first {
+            let detail = [job.title, job.stage, job.percent.map { "\($0)%" }].compactMap { $0 }.joined(separator: " · ")
+            item?.button?.toolTip = (item?.button?.toolTip ?? "") + "\nValtz · " + detail
         }
         item?.button?.setAccessibilityLabel(item?.button?.toolTip)
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — 2026-12-07
+
+- Add read-only Valtz progress monitoring (Settings > Valtz): the Valtz Server's `GET /v1/videos` (Bearer token kept in Keychain) plus `valtzctl video` JSON-line event logs read over SSH, since CLI jobs never appear in `/v1/videos`. The menu bar shows `V<percent>` while a Valtz job runs; the popover lists running, last finished and stalled (no log change for 15 minutes) jobs. New MCP tool `valtz_status` reads the app's `valtz.json` snapshot. No Valtz completion notifications yet.
+
 ## 1.7.3 — 2026-11-03
 
 - Explain GPUtw service responses containing `404 page not found` with dashboard and SSH recovery suggestions, while keeping stopped/deleted instances and unavailable HTTP ports as possible causes.
