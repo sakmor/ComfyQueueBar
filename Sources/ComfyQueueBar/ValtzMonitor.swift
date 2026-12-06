@@ -108,15 +108,17 @@ final class ValtzMonitor: ObservableObject {
         return try ValtzParser.parseVideos(data)
     }
 
-    /// Lists the newest `*.events.jsonl` logs (last 24 h) and only their event and progress lines.
+    /// Lists the newest `*.events.jsonl` logs (last 7 days) with only their event and
+    /// progress lines, then the folder's videos newest first.
     static func remoteScript(folder: String) -> String {
         """
         cd \(ValtzParser.shellQuote(folder)) || exit 3
-        find . -maxdepth 1 -name '*.events.jsonl' -mtime -1 -print0 | xargs -0 ls -t 2>/dev/null | head -12 | while IFS= read -r f; do
+        find . -maxdepth 1 -name '*.events.jsonl' -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -60 | while IFS= read -r f; do
           printf '@@FILE %s %s\\n' "$(stat -f %m "$f")" "${f#./}"
-          grep -E '"kind"|^\\[ERROR\\]' "$f" | tail -40
+          grep -E '"kind"|^\\[ERROR\\]' "$f" | grep -v '"kind":"history.changed"' | tail -12
           grep '^\\[PROGRESS\\]' "$f" | tail -1
         done
+        find . -maxdepth 1 \\( -name '*.mp4' -o -name '*.mov' \\) -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -200 | sed 's#^\\./#@@MP4 #'
         """
     }
 
@@ -155,6 +157,69 @@ final class ValtzMonitor: ObservableObject {
             }
         }
         return ValtzParser.parseRemoteListing(output)
+    }
+
+    private var downloads: [String: Task<URL, Error>] = [:]
+
+    private static var cacheDirectory: URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("io.github.sakmor.comfyqueuebar/valtz", isDirectory: true)
+    }
+
+    /// A local copy of a finished job's video, fetched once and cached.
+    func localVideo(for job: ValtzJob) async throws -> URL {
+        let safe = job.id.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
+        let destination = Self.cacheDirectory.appendingPathComponent(safe + ".mp4")
+        if FileManager.default.fileExists(atPath: destination.path) { return destination }
+        if let running = downloads[job.id] { return try await running.value }
+        let endpoint = endpoint, host = sshHost, folder = eventsFolder, token = Self.readToken()
+        let task = Task<URL, Error> {
+            try FileManager.default.createDirectory(at: Self.cacheDirectory, withIntermediateDirectories: true)
+            let staging = destination.appendingPathExtension("part")
+            defer { try? FileManager.default.removeItem(at: staging) }
+            switch job.source {
+            case .server:
+                var base = endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
+                while base.hasSuffix("/") { base.removeLast() }
+                guard let encoded = job.id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                      let url = URL(string: base + "/v1/videos/" + encoded + "/content") else { throw URLError(.badURL) }
+                var request = URLRequest(url: url, timeoutInterval: 120)
+                if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+                let (temporary, response) = try await URLSession.shared.download(for: request)
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+                try? FileManager.default.removeItem(at: staging)
+                try FileManager.default.moveItem(at: temporary, to: staging)
+            case .cli:
+                guard let file = job.outputFile, !file.contains("/") else { throw URLError(.fileDoesNotExist) }
+                let path = (folder as NSString).appendingPathComponent(file)
+                try await Self.copyOverSSH(host: host, path: path, to: staging)
+            }
+            try FileManager.default.moveItem(at: staging, to: destination)
+            return destination
+        }
+        downloads[job.id] = task
+        defer { downloads[job.id] = nil }
+        return try await task.value
+    }
+
+    private static func copyOverSSH(host: String, path: String, to destination: URL) async throws {
+        guard !host.hasPrefix("-"), !host.contains(where: { $0.isWhitespace }) else { throw URLError(.badURL) }
+        FileManager.default.createFile(atPath: destination.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: destination)
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")
+            process.arguments = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "--", host, "cat " + ValtzParser.shellQuote(path)]
+            process.standardOutput = handle
+            process.standardError = FileHandle.nullDevice
+            process.terminationHandler = { process in
+                try? handle.close()
+                if process.terminationStatus == 0 { continuation.resume() }
+                else { continuation.resume(throwing: NSError(domain: "Valtz", code: Int(process.terminationStatus),
+                                                             userInfo: [NSLocalizedDescriptionKey: "Could not copy \((path as NSString).lastPathComponent) over SSH"])) }
+            }
+            do { try process.run() } catch { try? handle.close(); continuation.resume(throwing: error) }
+        }
     }
 
     /// Same-user file for the MCP bridge's `valtz_status` tool.

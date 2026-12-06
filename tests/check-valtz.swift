@@ -10,7 +10,7 @@ let running = """
 """
 let job = ValtzParser.parseEventLog(name: "07a.events.jsonl", text: running, modifiedAt: now, now: now)!
 precondition(job.id == "j1" && job.status == .running && job.percent == 40 && job.stage == "denoise")
-precondition(job.step == 80 && job.totalSteps == 200 && job.source == .cli && job.title == "07a · Bright clay robber")
+precondition(job.step == 80 && job.totalSteps == 200 && job.source == .cli && job.title == "07a")
 let stalled = ValtzParser.parseEventLog(name: "07a.events.jsonl", text: running, modifiedAt: now.addingTimeInterval(-901), now: now)!
 precondition(stalled.status == .stalled)
 let finished = running + "\n{\"asset\":\"a1\",\"job\":\"j1\",\"kind\":\"job.finished\"}\n"
@@ -37,4 +37,11 @@ precondition(server.map(\.status) == [.completed, .running, .queued, .failed])
 precondition(server[1].percent == 35 && server[0].title == "minimax-h3-fl2va · 1088x608" && server[3].error == "bad input")
 precondition((try? ValtzParser.parseVideos(Data("{}".utf8))) == nil)
 precondition(ValtzParser.shellQuote("/a b/it's") == "'/a b/it'\\''s'")
+let withVideos = listing + "\n@@MP4 bbq_07a_s26120701.mp4\n@@MP4 bbq_05_s26120701.mp4\n@@MP4 other.mov"
+let matched = ValtzParser.parseRemoteListing(withVideos, now: now)
+precondition(matched[0].outputFile == nil && matched[1].outputFile == "bbq_05_s26120701.mp4" && matched[1].hasPreview)
+precondition(ValtzParser.matchOutput(segment: "07a.events.jsonl", videos: ["bbq_07ab_x.mp4", "07a.mp4"]) == "07a.mp4")
+precondition(ValtzParser.matchOutput(segment: "7.events.jsonl", videos: ["bbq_07_s1.mp4"]) == nil)
+precondition(server[0].hasPreview && !server[1].hasPreview)
+precondition(ValtzParser.matchOutput(segment: "06.events.jsonl", videos: ["hq_06.mov", "bbq_06_s1.mp4"]) == "bbq_06_s1.mp4")
 print("Valtz parsing passed: valtzctl events, progress, stall, failure, SSH listing, /v1/videos and badge")

@@ -31,6 +31,10 @@ struct ValtzJob: Identifiable, Equatable, Codable {
     var asset: String?
     var updatedAt: Date?
     var error: String?
+    /// CLI: the exported video's file name in the events folder. Server: nil (use /v1/videos/{id}/content).
+    var outputFile: String?
+
+    var hasPreview: Bool { status == .completed && (source == .server || outputFile != nil) }
 }
 
 struct ValtzSnapshot: Equatable {
@@ -76,7 +80,7 @@ enum ValtzParser {
             let message = (item["error"] as? [String: Any])?["message"] as? String ?? item["error"] as? String
             return ValtzJob(id: id, title: title, source: .server, status: status, stage: nil,
                             percent: progress, step: nil, totalSteps: nil, asset: nil,
-                            updatedAt: created, error: message)
+                            updatedAt: created, error: message, outputFile: nil)
         }
     }
 
@@ -141,14 +145,43 @@ enum ValtzParser {
         }
         if resolved == .completed { percent = 100 }
         let base = name.replacingOccurrences(of: ".events.jsonl", with: "")
-        return ValtzJob(id: job ?? base, title: base + (title.map { " · " + $0 } ?? ""), source: .cli,
+        _ = title // Prompt-derived titles repeat across a batch; the segment name identifies the job.
+        return ValtzJob(id: job ?? base, title: base, source: .cli,
                         status: resolved, stage: stage, percent: percent, step: step, totalSteps: total,
-                        asset: asset, updatedAt: modifiedAt, error: error)
+                        asset: asset, updatedAt: modifiedAt, error: error, outputFile: nil)
+    }
+
+    /// The exported video for a segment log `name` ("07a.events.jsonl"): a file named
+    /// "07a.mp4", "07a_*.mp4" or "*_07a_*.mp4" / "*_07a.mp4". Newest-listed wins.
+    static func matchOutput(segment: String, videos: [String]) -> String? {
+        let base = segment.replacingOccurrences(of: ".events.jsonl", with: "").lowercased()
+        guard !base.isEmpty else { return nil }
+        let stems = videos.map { ($0, ($0 as NSString).deletingPathExtension.lowercased()) }
+        let rules: [(String) -> Bool] = [{ $0 == base }, { $0.hasPrefix(base + "_") }, { $0.contains("_" + base + "_") }, { $0.hasSuffix("_" + base) }]
+        for rule in rules { if let hit = stems.first(where: { rule($0.1) }) { return hit.0 } }
+        return nil
     }
 
     /// Parse the SSH listing produced by `ValtzMonitor.remoteScript`:
-    /// `@@FILE <epoch> <name>` headers followed by that file's relevant lines.
+    /// `@@FILE <epoch> <name>` headers followed by that file's relevant lines,
+    /// and `@@MP4 <name>` lines for videos in the same folder (newest first).
     static func parseRemoteListing(_ text: String, now: Date = Date()) -> [ValtzJob] {
+        var videos: [String] = []
+        let lines = text.split(whereSeparator: \.isNewline).filter { line in
+            if line.hasPrefix("@@MP4 ") { videos.append(String(line.dropFirst(6))); return false }
+            return true
+        }
+        return parseLogs(lines.joined(separator: "\n"), now: now).map { job in
+            var job = job
+            if job.status == .completed {
+                let segment = job.title
+                job.outputFile = matchOutput(segment: segment, videos: videos)
+            }
+            return job
+        }
+    }
+
+    private static func parseLogs(_ text: String, now: Date) -> [ValtzJob] {
         var jobs: [ValtzJob] = []
         var name: String?
         var modified: Date?

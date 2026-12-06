@@ -51,6 +51,17 @@ App 支援英文、簡體中文、繁體中文與日文，依 macOS 偏好語言
 - **喚醒 Mac**：在已儲存位址設定目標網卡 MAC、廣播 IPv4 與 UDP 連接埠，可手動喚醒或為目前選用的伺服器啟用離線時自動喚醒。完整步驟與限制見[遠端設定教學](REMOTE_SETUP.zh-TW.md)。
 - **時間估算**：顯示 App 首次觀察後的執行時間；至少三筆設定相近且有起訖時間的成功工作才估算剩餘時間，負載與快取可能影響準確度。
 
+## 監控 Valtz 影片生成
+
+ComfyQueueBar 1.8 起也能在 ComfyUI 主機旁監控 Valtz 的 MiniMax H3 生成（唯讀，不會送出或取消 Valtz 工作）。
+
+- 在**設定 > Valtz** 開啟，填入 Valtz Server 位址（例如 `http://192.168.1.109:47600`）與權杖（Valtz 的 **Settings > Valtz Server**），權杖存於 macOS 鑰匙圈。
+- `valtzctl video` 在自己的行程執行，不會出現在 Server 的 `/v1/videos`。要監控它，請填 SSH 主機與批次腳本把 stdout 導向 `*.events.jsonl` 的資料夾；App 使用這台 Mac 現有的 SSH 金鑰。
+- Valtz 會出現在主機清單；生成時選單列顯示 `V<百分比>`，目前佇列顯示段落、階段（例如 `denoise`）、百分比與步數。
+- 完成紀錄列出最近 7 天，含影片縮圖與預覽視窗（播放、下載、在 Finder 中顯示）。Server 工作從 `/v1/videos/{id}/content` 下載；`valtzctl` 工作複製檔名含段名的成片（例如 `02a.events.jsonl` 對應 `bbq_02a_s1.mp4`）。
+- 紀錄 15 分鐘沒更新會標為卡住，不會當作完成。尚未提供 Valtz 完成通知。
+- AI 代理可用 MCP 工具 `valtz_status` 讀取同一份狀態。
+
 ## GPUtw 與遠端 Mac 教學
 
 [English](../REMOTE_SETUP.md) · [简体中文](REMOTE_SETUP.zh-CN.md) · [繁體中文](REMOTE_SETUP.zh-TW.md) · [日本語](REMOTE_SETUP.ja.md)

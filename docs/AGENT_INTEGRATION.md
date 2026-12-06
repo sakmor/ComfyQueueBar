@@ -104,6 +104,7 @@ Use `subscribe_jobs` once; keep its UUID `subscription_id` in the conversation/t
 | `submit_batch` / `batch_status` / `cancel_batch` | Managed one-at-a-time batch submission, recovery, verified download and notifications (see Managed batches) |
 | `expect_work` / `heartbeat` / `watch_status` | Watchdog for idle queues and silent scripts; `queue_drained` events (see Watchdog) |
 | `get_status` | App heartbeat/version, server, queue IDs, user notification settings, delivery capability, and monitoring guidance |
+| `valtz_status` | Read-only snapshot of Valtz jobs the app observed (Valtz Server `/v1/videos` plus `valtzctl` event logs over SSH): status, stage, percent, steps and a `stale` flag. Requires Settings > Valtz |
 | `refresh_job` | Immediately cross-checks a tracked prompt against queue and its per-ID history endpoint; returns source, verification time, versions, and a concrete unknown reason |
 | `subscribe_jobs` | Persist a batch of 1–100 exact prompt IDs on the selected server |
 | `get_results` | Read one subscription, its results, unacknowledged events and acknowledgment count |

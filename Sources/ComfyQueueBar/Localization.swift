@@ -33,6 +33,8 @@ enum L10n {
     }
 
     static let translations: [String: [String]] = [
+        "Read-only": ["唯讀", "只读", "読み取り専用"],
+        "Show in Finder": ["在 Finder 中顯示", "在访达中显示", "Finder で表示"],
         "%@ done · %@ failed": ["%@ 完成 · %@ 失敗", "%@ 完成 · %@ 失败", "%@ 件完了 · %@ 件失敗"],
         "Checking…": ["檢查中…", "检查中…", "確認中…"],
         "No Valtz job is running": ["沒有正在執行的 Valtz 工作", "没有正在运行的 Valtz 任务", "実行中の Valtz ジョブはありません"],

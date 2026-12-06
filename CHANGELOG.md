@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 — 2026-12-07
+
+- Show Valtz as a host in the server browser with the same Queue / History workspace as a ComfyUI server; idle or rendering Valtz counts toward the ready/rendering host totals.
+- Valtz history lists the last 7 days of jobs with video thumbnails and a preview window (play, save, show in Finder). Server jobs download from `/v1/videos/{id}/content`; valtzctl jobs copy the matching exported video from the events folder over SSH. Videos are cached under `~/Library/Caches`.
+- valtzctl jobs are titled by segment name instead of the repeated prompt prefix.
+
 ## 1.8.0 — 2026-12-07
 
 - Add read-only Valtz progress monitoring (Settings > Valtz): the Valtz Server's `GET /v1/videos` (Bearer token kept in Keychain) plus `valtzctl video` JSON-line event logs read over SSH, since CLI jobs never appear in `/v1/videos`. The menu bar shows `V<percent>` while a Valtz job runs; the popover lists running, last finished and stalled (no log change for 15 minutes) jobs. New MCP tool `valtz_status` reads the app's `valtz.json` snapshot. No Valtz completion notifications yet.

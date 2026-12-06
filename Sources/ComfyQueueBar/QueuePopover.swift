@@ -51,6 +51,7 @@ final class QueuePopoverState: ObservableObject {
     @Published var confirmation: QueueConfirmation?
     @Published var section: WorkspaceSection = .queue
     @Published var settingsSection: SettingsSection = .servers
+    @Published var showsValtz = false
     @Published var serverSearch = ""
     @Published var availableOnly = false
     @Published var profileName = ""
@@ -113,8 +114,14 @@ struct QueuePopover: View {
         }
     }
 
+    private var readyHostCount: Int {
+        queue.availableServerCount + (valtz.enabled && valtz.snapshot.errors.isEmpty && valtz.snapshot.checkedAt != nil
+            && valtz.snapshot.running.isEmpty && valtz.snapshot.queued.isEmpty ? 1 : 0)
+    }
+
     private var renderingServerCount: Int {
         queue.monitoredServers.filter { $0.state == .connected && $0.runningCount > 0 }.count
+            + (valtz.enabled && !valtz.snapshot.running.isEmpty ? 1 : 0)
     }
 
     private var waitingServerCount: Int {
@@ -132,12 +139,11 @@ struct QueuePopover: View {
         VStack(spacing: 0) {
             header
             HStack(spacing: 0) {
-                summaryMetric(queue.availableServerCount, "Ready hosts", color: .green)
+                summaryMetric(readyHostCount, "Ready hosts", color: .green)
                 summaryMetric(renderingServerCount, "Rendering hosts", color: .blue)
                 summaryMetric(waitingServerCount, "Waiting servers", color: .orange)
                 summaryMetric(queue.serversWithoutFreshStatusCount, "Unknown hosts", color: .red)
             }.padding(.horizontal, 18).padding(.bottom, 18)
-            ValtzSection(monitor: valtz)
             Divider()
             serverBrowser
             footer
@@ -172,7 +178,7 @@ struct QueuePopover: View {
                 QueueBrand.panelIcon.resizable().scaledToFit().frame(width: 25, height: 25).accessibilityHidden(true)
                 Text(L10n.text("Render workspace")).font(.system(size: 15, weight: .semibold))
                 Spacer(minLength: 8)
-                summaryMetric(queue.availableServerCount, "Ready hosts", color: .green)
+                summaryMetric(readyHostCount, "Ready hosts", color: .green)
                 summaryMetric(renderingServerCount, "Rendering hosts", color: .blue)
                 summaryMetric(waitingServerCount, "Waiting servers", color: .orange)
                 summaryMetric(queue.serversWithoutFreshStatusCount, "Unknown hosts", color: .red)
@@ -180,7 +186,6 @@ struct QueuePopover: View {
             Divider()
             HSplitView {
                 VStack(spacing: 0) {
-                    ValtzSection(monitor: valtz).padding(.top, 12)
                     serverBrowser
                     Button { panel.settingsSection = .servers; panel.section = .settings } label: {
                         Label(L10n.text("Manage servers"), systemImage: "plus.circle")
@@ -204,6 +209,10 @@ struct QueuePopover: View {
                 }.padding(24)
                 Divider()
                 ScrollView { settingsContent }
+            } else if panel.showsValtz && valtz.enabled {
+                ValtzWorkspace(monitor: valtz, section: $panel.section) {
+                    panel.settingsSection = .valtz; panel.section = .settings
+                }
             } else if !queue.hasSelectedServer {
                 VStack(spacing: 14) {
                     Image(systemName: "desktopcomputer").font(.system(size: 34)).foregroundStyle(.secondary)
@@ -277,6 +286,13 @@ struct QueuePopover: View {
             }.padding(14)
             ScrollView {
                 LazyVStack(spacing: 4) {
+                    if valtz.enabled && !panel.availableOnly && (panel.serverSearch.isEmpty || "valtz".localizedCaseInsensitiveContains(panel.serverSearch)) {
+                        ValtzServerRow(monitor: valtz, selected: panel.showsValtz && expanded) {
+                            panel.showsValtz = true
+                            if panel.section == .settings { panel.section = .queue }
+                            if !expanded { onOpenWorkspace?(false) }
+                        }
+                    }
                     ForEach(visibleServers) { server in serverRow(server) }
                     if visibleServers.isEmpty {
                         VStack(spacing: 10) {
@@ -300,8 +316,9 @@ struct QueuePopover: View {
     }
 
     private func serverRow(_ server: MonitoredServer) -> some View {
-        let selected = MultiServerMonitor.key(queue.endpoint) == server.endpoint
+        let selected = MultiServerMonitor.key(queue.endpoint) == server.endpoint && !panel.showsValtz
         return Button {
+            panel.showsValtz = false
             panel.profileName = server.name
             panel.section = .queue
             if !selected { Task { await queue.connect(to: server.endpoint) } }
