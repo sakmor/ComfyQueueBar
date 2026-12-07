@@ -57,7 +57,7 @@
 ComfyQueueBar 1.8 から、ComfyUI サーバーと並べて Valtz の MiniMax H3 生成も監視できます（読み取り専用。Valtz のジョブを送信・キャンセルしません）。
 
 - **設定 > Valtz** で有効にし、Valtz Server のアドレス（例: `http://192.168.1.109:47600`）とトークン（Valtz の **Settings > Valtz Server**）を入力します。トークンは macOS キーチェーンに保存されます。
-- `valtzctl video` は独自のプロセスで動き、Server の `/v1/videos` には表示されません。監視するには SSH ホストと、バッチスクリプトが stdout を `*.events.jsonl` に書き出すフォルダを指定します。この Mac の SSH 鍵を使います。
+- `valtzctl video` は独自のプロセスで動き、Server の `/v1/videos` には表示されません。監視するには SSH ホストと、バッチスクリプトが stdout を `*.events.jsonl` に書き出すフォルダを指定します。親フォルダ（例: `/Users/you/Movies`）を指定すると、直下の各サブフォルダを個別のバッチとして自動で走査するため、新しいバッチでも設定変更は不要です。この Mac の SSH 鍵を使います。
 - Valtz はサーバー一覧に表示されます。生成中はメニューバーに `V<パーセント>`、キューに段落・ステージ（例: `denoise`）・パーセント・ステップを表示します。
 - 履歴には直近 7 日分を動画サムネイルとプレビューウィンドウ（再生・保存・Finder で表示）付きで表示します。Server のジョブは `/v1/videos/{id}/content` から、`valtzctl` のジョブは段落名を含む書き出し動画（例: `02a.events.jsonl` → `bbq_02a_s1.mp4`）を取得します。
 - ログが 15 分間更新されないジョブは停止中と表示し、完了とはみなしません。Valtz 完了通知はまだありません。

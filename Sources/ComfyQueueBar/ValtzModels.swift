@@ -33,6 +33,9 @@ struct ValtzJob: Identifiable, Equatable, Codable {
     var error: String?
     /// CLI: the exported video's file name in the events folder. Server: nil (use /v1/videos/{id}/content).
     var outputFile: String?
+    /// CLI: the batch subfolder (relative to the events folder) and the log's segment name.
+    var subfolder: String? = nil
+    var segment: String? = nil
 
     var hasPreview: Bool { status == .completed && (source == .server || outputFile != nil) }
 }
@@ -144,11 +147,18 @@ enum ValtzParser {
             resolved = .stalled
         }
         if resolved == .completed { percent = 100 }
-        let base = name.replacingOccurrences(of: ".events.jsonl", with: "")
+        let directory = (name as NSString).deletingLastPathComponent
+        let base = ((name as NSString).lastPathComponent).replacingOccurrences(of: ".events.jsonl", with: "")
         _ = title // Prompt-derived titles repeat across a batch; the segment name identifies the job.
-        return ValtzJob(id: job ?? base, title: base, source: .cli,
+        var batch = directory
+        if batch.lowercased().hasPrefix("valtz ") { batch = String(batch.dropFirst(6)) }
+        let display = directory.isEmpty ? base : batch + " · " + base
+        var parsed = ValtzJob(id: job ?? name, title: display, source: .cli,
                         status: resolved, stage: stage, percent: percent, step: step, totalSteps: total,
                         asset: asset, updatedAt: modifiedAt, error: error, outputFile: nil)
+        parsed.subfolder = directory.isEmpty ? nil : directory
+        parsed.segment = base
+        return parsed
     }
 
     /// The exported video for a segment log `name` ("07a.events.jsonl"): a file named
@@ -157,7 +167,13 @@ enum ValtzParser {
         let base = segment.replacingOccurrences(of: ".events.jsonl", with: "").lowercased()
         guard !base.isEmpty else { return nil }
         let stems = videos.map { ($0, ($0 as NSString).deletingPathExtension.lowercased()) }
-        let rules: [(String) -> Bool] = [{ $0 == base }, { $0.hasPrefix(base + "_") }, { $0.contains("_" + base + "_") }, { $0.hasSuffix("_" + base) }]
+        // "07-26120724" (segment-seed) matches "nc_07_241f_s26120724_valtz": every part is a token.
+        let parts = base.split(separator: "-").map(String.init)
+        let tokenMatch: (String) -> Bool = { stem in
+            let tokens = Set(stem.split(separator: "_").map(String.init))
+            return parts.count > 1 && parts.allSatisfy { tokens.contains($0) || tokens.contains("s" + $0) }
+        }
+        let rules: [(String) -> Bool] = [{ $0 == base }, { $0.hasPrefix(base + "_") }, { $0.contains("_" + base + "_") }, { $0.hasSuffix("_" + base) }, tokenMatch]
         for rule in rules { if let hit = stems.first(where: { rule($0.1) }) { return hit.0 } }
         return nil
     }
@@ -173,9 +189,12 @@ enum ValtzParser {
         }
         return parseLogs(lines.joined(separator: "\n"), now: now).map { job in
             var job = job
-            if job.status == .completed {
-                let segment = job.title
-                job.outputFile = matchOutput(segment: segment, videos: videos)
+            if job.status == .completed, let segment = job.segment {
+                // Only videos in the same batch folder belong to this log.
+                let folder = job.subfolder.map { $0 + "/" } ?? ""
+                let local = videos.filter { ($0 as NSString).deletingLastPathComponent == (job.subfolder ?? "") }
+                    .map { ($0 as NSString).lastPathComponent }
+                job.outputFile = matchOutput(segment: segment, videos: local).map { folder + $0 }
             }
             return job
         }

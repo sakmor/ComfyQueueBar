@@ -56,7 +56,7 @@ App 支援英文、簡體中文、繁體中文與日文，依 macOS 偏好語言
 ComfyQueueBar 1.8 起也能在 ComfyUI 主機旁監控 Valtz 的 MiniMax H3 生成（唯讀，不會送出或取消 Valtz 工作）。
 
 - 在**設定 > Valtz** 開啟，填入 Valtz Server 位址（例如 `http://192.168.1.109:47600`）與權杖（Valtz 的 **Settings > Valtz Server**），權杖存於 macOS 鑰匙圈。
-- `valtzctl video` 在自己的行程執行，不會出現在 Server 的 `/v1/videos`。要監控它，請填 SSH 主機與批次腳本把 stdout 導向 `*.events.jsonl` 的資料夾；App 使用這台 Mac 現有的 SSH 金鑰。
+- `valtzctl video` 在自己的行程執行，不會出現在 Server 的 `/v1/videos`。要監控它，請填 SSH 主機與批次腳本把 stdout 導向 `*.events.jsonl` 的資料夾；也可以填上層資料夾（例如 `/Users/you/Movies`），App 會把底下每個子資料夾當成一個批次自動掃描，開新批次不必改設定；App 使用這台 Mac 現有的 SSH 金鑰。
 - Valtz 會出現在主機清單；生成時選單列顯示 `V<百分比>`，目前佇列顯示段落、階段（例如 `denoise`）、百分比與步數。
 - 完成紀錄列出最近 7 天，含影片縮圖與預覽視窗（播放、下載、在 Finder 中顯示）。Server 工作從 `/v1/videos/{id}/content` 下載；`valtzctl` 工作複製檔名含段名的成片（例如 `02a.events.jsonl` 對應 `bbq_02a_s1.mp4`）。
 - 紀錄 15 分鐘沒更新會標為卡住，不會當作完成。尚未提供 Valtz 完成通知。

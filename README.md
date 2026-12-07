@@ -82,7 +82,7 @@ A native macOS utility built with SwiftUI. Connect to local ComfyUI or a remote 
 ComfyQueueBar 1.8 can also follow Valtz MiniMax H3 renders next to your ComfyUI servers (read-only; it never submits or cancels Valtz work).
 
 - Turn it on in **Settings > Valtz**. Enter the Valtz Server address (for example `http://192.168.1.109:47600`) and its token (**Settings > Valtz Server** in Valtz), stored in the macOS Keychain.
-- `valtzctl video` jobs run in their own process and never appear in the server's `/v1/videos`. To follow them, add an SSH host and the folder where your batch script redirects `valtzctl` stdout to `*.events.jsonl`. The app uses this Mac's existing SSH key.
+- `valtzctl video` jobs run in their own process and never appear in the server's `/v1/videos`. To follow them, add an SSH host and the folder where your batch script redirects `valtzctl` stdout to `*.events.jsonl`. A parent folder (for example `/Users/you/Movies`) also works: its direct subfolders are scanned as separate batches, so new batch folders are picked up automatically. The app uses this Mac's existing SSH key.
 - Valtz appears as a host in the server list. The menu bar shows `V<percent>` while a job runs; the Queue view shows the segment, stage (for example `denoise`), percent and steps.
 - History lists the last 7 days with video thumbnails and a preview window (play, save, show in Finder). Server jobs download from `/v1/videos/{id}/content`; `valtzctl` jobs copy the exported video whose name contains the segment name (for example `bbq_02a_s1.mp4` for `02a.events.jsonl`).
 - A job whose log stops changing for 15 minutes is shown as stalled, never as finished. Valtz completion notifications are not available yet.

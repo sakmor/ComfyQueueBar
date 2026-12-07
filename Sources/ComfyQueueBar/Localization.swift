@@ -47,7 +47,7 @@ enum L10n {
         "Valtz Server token": ["Valtz Server 權杖", "Valtz Server 令牌", "Valtz Server トークン"],
         "Save token": ["儲存權杖", "保存令牌", "トークンを保存"],
         "SSH host for valtzctl logs, e.g. gb@192.168.1.109": ["valtzctl 紀錄的 SSH 主機，例如 gb@192.168.1.109", "valtzctl 日志的 SSH 主机，例如 gb@192.168.1.109", "valtzctl ログの SSH ホスト（例: gb@192.168.1.109）"],
-        "Folder with *.events.jsonl on that host": ["該主機上存放 *.events.jsonl 的資料夾", "该主机上存放 *.events.jsonl 的文件夹", "そのホスト上の *.events.jsonl フォルダ"],
+        "Folder with *.events.jsonl on that host": ["存放 *.events.jsonl 的資料夾（可填上層資料夾，自動掃描底下各批次）", "存放 *.events.jsonl 的文件夹（可填上层文件夹，自动扫描其下各批次）", "*.events.jsonl のフォルダ（親フォルダを指定すると各バッチを自動走査）"],
         "Uses this Mac's existing SSH key. Polls every 4 seconds.": ["使用這台 Mac 現有的 SSH 金鑰。每 4 秒更新。", "使用此 Mac 现有 SSH 密钥。每 4 秒更新。", "この Mac の SSH 鍵を使用し、4 秒ごとに更新します。"],
         "GPUtw 8090 via SSH": ["GPUtw 8090 SSH 連線", "GPUtw 8090 SSH 连接", "GPUtw 8090 SSH 接続"],
         "Enter the full instance ID. Uses this Mac's existing SSH key and known host; reconnects while the app is open.": ["輸入完整執行個體 ID。使用這台 Mac 現有的 SSH 金鑰和已知主機；App 開啟時會自動重連。", "输入完整实例 ID。使用此 Mac 现有 SSH 密钥和已知主机；App 开启时会自动重连。", "完全なインスタンス ID を入力します。この Mac の SSH 鍵と既知のホストを使用し、アプリ起動中は再接続します。"],

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2 — 2026-12-07
+
+- Valtz event folder may now be a parent folder (for example `~/Movies`): logs and videos in its direct subfolders (one per batch) are scanned automatically, so new batch folders need no settings change. Jobs are titled `<batch> · <segment>`, and outputs are matched only within the same batch folder.
+- Match `<segment>-<seed>` logs (for example `07-26120724.events.jsonl`) to videos such as `nc_07_241f_s26120724_valtz.mp4`.
+
 ## 1.8.1 — 2026-12-07
 
 - Show Valtz as a host in the server browser with the same Queue / History workspace as a ComfyUI server; idle or rendering Valtz counts toward the ready/rendering host totals.

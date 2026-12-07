@@ -108,17 +108,17 @@ final class ValtzMonitor: ObservableObject {
         return try ValtzParser.parseVideos(data)
     }
 
-    /// Lists the newest `*.events.jsonl` logs (last 7 days) with only their event and
-    /// progress lines, then the folder's videos newest first.
+    /// Lists the newest `*.events.jsonl` logs (last 7 days) in the folder and its direct
+    /// subfolders (one per batch) with only their event and progress lines, then the videos.
     static func remoteScript(folder: String) -> String {
         """
         cd \(ValtzParser.shellQuote(folder)) || exit 3
-        find . -maxdepth 1 -name '*.events.jsonl' -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -60 | while IFS= read -r f; do
+        find . -maxdepth 2 -name '*.events.jsonl' -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -60 | while IFS= read -r f; do
           printf '@@FILE %s %s\\n' "$(stat -f %m "$f")" "${f#./}"
           grep -E '"kind"|^\\[ERROR\\]' "$f" | grep -v '"kind":"history.changed"' | tail -12
           grep '^\\[PROGRESS\\]' "$f" | tail -1
         done
-        find . -maxdepth 1 \\( -name '*.mp4' -o -name '*.mov' \\) -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -200 | sed 's#^\\./#@@MP4 #'
+        find . -maxdepth 2 \\( -name '*.mp4' -o -name '*.mov' \\) -mtime -7 -print0 | xargs -0 ls -t 2>/dev/null | head -400 | sed 's#^\\./#@@MP4 #'
         """
     }
 
@@ -190,7 +190,7 @@ final class ValtzMonitor: ObservableObject {
                 try? FileManager.default.removeItem(at: staging)
                 try FileManager.default.moveItem(at: temporary, to: staging)
             case .cli:
-                guard let file = job.outputFile, !file.contains("/") else { throw URLError(.fileDoesNotExist) }
+                guard let file = job.outputFile, !file.hasPrefix("/"), !file.split(separator: "/").contains("..") else { throw URLError(.fileDoesNotExist) }
                 let path = (folder as NSString).appendingPathComponent(file)
                 try await Self.copyOverSSH(host: host, path: path, to: staging)
             }

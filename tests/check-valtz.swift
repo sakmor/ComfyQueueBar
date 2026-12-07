@@ -44,4 +44,10 @@ precondition(ValtzParser.matchOutput(segment: "07a.events.jsonl", videos: ["bbq_
 precondition(ValtzParser.matchOutput(segment: "7.events.jsonl", videos: ["bbq_07_s1.mp4"]) == nil)
 precondition(server[0].hasPreview && !server[1].hasPreview)
 precondition(ValtzParser.matchOutput(segment: "06.events.jsonl", videos: ["hq_06.mov", "bbq_06_s1.mp4"]) == "bbq_06_s1.mp4")
+let nested = "@@FILE 1800000000 Valtz Nutcracker v1/07-26120724.events.jsonl\n" + finished
+    + "\n@@MP4 Valtz BBQ v1/bbq_07_s26120724.mp4\n@@MP4 Valtz Nutcracker v1/nc_07_241f_s26120724_valtz.mp4"
+let nut = ValtzParser.parseRemoteListing(nested, now: now)[0]
+precondition(nut.title == "Nutcracker v1 · 07-26120724" && nut.subfolder == "Valtz Nutcracker v1")
+precondition(nut.outputFile == "Valtz Nutcracker v1/nc_07_241f_s26120724_valtz.mp4")
+precondition(ValtzParser.matchOutput(segment: "07-26120724", videos: ["nc_07_241f_s99_valtz.mp4"]) == nil)
 print("Valtz parsing passed: valtzctl events, progress, stall, failure, SSH listing, /v1/videos and badge")
